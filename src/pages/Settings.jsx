@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db/db';
-import { Save, Download, Upload, AlertTriangle, Plus, Trash2 } from 'lucide-react';
+import { Save, Download, Upload, AlertTriangle, Plus, Trash2, Coins } from 'lucide-react';
 import "dexie-export-import";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -21,6 +21,10 @@ export function Settings() {
   const [newYearName, setNewYearName] = useState('');
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
+  const [sppTK, setSppTK] = useState('');
+  const [sppSD, setSppSD] = useState('');
+  const [sppSMP, setSppSMP] = useState('');
+  const [sppSMA, setSppSMA] = useState('');
 
   const academicYears = useLiveQuery(() => db.academic_years.toArray()) || [];
 
@@ -30,6 +34,14 @@ export function Settings() {
       if (year) {
         setAcademicYear(year.value);
       }
+      const tk = await db.settings.get('spp_TK');
+      if (tk) setSppTK(tk.value);
+      const sd = await db.settings.get('spp_SD');
+      if (sd) setSppSD(sd.value);
+      const smp = await db.settings.get('spp_SMP');
+      if (smp) setSppSMP(smp.value);
+      const sma = await db.settings.get('spp_SMA');
+      if (sma) setSppSMA(sma.value);
     };
     fetchSettings();
   }, []);
@@ -65,6 +77,19 @@ export function Settings() {
     }
     if (window.confirm(`Yakin ingin menghapus tahun ajaran ${name}?`)) {
       await db.academic_years.delete(id);
+    }
+  };
+
+  const handleSaveSppRates = async () => {
+    try {
+      await db.settings.put({ key: 'spp_TK', value: sppTK });
+      await db.settings.put({ key: 'spp_SD', value: sppSD });
+      await db.settings.put({ key: 'spp_SMP', value: sppSMP });
+      await db.settings.put({ key: 'spp_SMA', value: sppSMA });
+      alert('Tarif SPP per jenjang berhasil disimpan!');
+    } catch (error) {
+      console.error('Failed to save SPP rates:', error);
+      alert('Gagal menyimpan tarif SPP.');
     }
   };
 
@@ -139,6 +164,75 @@ export function Settings() {
               </div>
               <Button onClick={handleSaveYear}>
                 <Save className="mr-2 h-4 w-4" /> Simpan Perubahan
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Coins className="h-5 w-5 text-primary" />
+                Tarif SPP per Jenjang
+              </CardTitle>
+              <CardDescription>Atur nilai nominal tagihan bulanan SPP berdasarkan jenjang pendidikan.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="spp-tk">TK (Taman Kanak-kanak)</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-sm text-muted-foreground">Rp</span>
+                    <Input 
+                      id="spp-tk" 
+                      type="number" 
+                      value={sppTK} 
+                      onChange={(e) => setSppTK(e.target.value)} 
+                      className="pl-8"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="spp-sd">SD (Sekolah Dasar)</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-sm text-muted-foreground">Rp</span>
+                    <Input 
+                      id="spp-sd" 
+                      type="number" 
+                      value={sppSD} 
+                      onChange={(e) => setSppSD(e.target.value)} 
+                      className="pl-8"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="spp-smp">SMP (Sekolah Menengah Pertama)</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-sm text-muted-foreground">Rp</span>
+                    <Input 
+                      id="spp-smp" 
+                      type="number" 
+                      value={sppSMP} 
+                      onChange={(e) => setSppSMP(e.target.value)} 
+                      className="pl-8"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="spp-sma">SMA (Sekolah Menengah Atas)</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-2.5 text-sm text-muted-foreground">Rp</span>
+                    <Input 
+                      id="spp-sma" 
+                      type="number" 
+                      value={sppSMA} 
+                      onChange={(e) => setSppSMA(e.target.value)} 
+                      className="pl-8"
+                    />
+                  </div>
+                </div>
+              </div>
+              <Button onClick={handleSaveSppRates} className="w-full">
+                <Save className="mr-2 h-4 w-4" /> Simpan Tarif SPP
               </Button>
             </CardContent>
           </Card>

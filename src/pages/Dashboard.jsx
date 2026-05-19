@@ -12,22 +12,25 @@ const MONTHS = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni'
 ];
 
-const getSppRate = (level) => {
-  switch (level) {
-    case 'SMA': return 450000;
-    case 'SMP': return 350000;
-    case 'SD': return 250000;
-    case 'TK': return 150000;
-    default: return 0;
-  }
-};
-
 export function Dashboard() {
   const students = useLiveQuery(() => db.students.toArray()) || [];
   const payments = useLiveQuery(() => db.payments.toArray()) || [];
-  const settings = useLiveQuery(() => db.settings.get('active_academic_year'));
+  const allSettings = useLiveQuery(() => db.settings.toArray()) || [];
   
-  const activeYear = settings?.value || '2025/2026';
+  const activeYearSetting = allSettings.find(s => s.key === 'active_academic_year');
+  const activeYear = activeYearSetting?.value || '2025/2026';
+
+  const getSppRate = (level) => {
+    const setting = allSettings.find(s => s.key === `spp_${level}`);
+    if (setting) return parseInt(setting.value, 10);
+    switch (level) {
+      case 'SMA': return 450000;
+      case 'SMP': return 350000;
+      case 'SD': return 250000;
+      case 'TK': return 150000;
+      default: return 0;
+    }
+  };
 
   const stats = useMemo(() => {
     let totalSiswa = students.length;
@@ -114,7 +117,7 @@ export function Dashboard() {
       chartData,
       jenjangData
     };
-  }, [students, payments, activeYear]);
+  }, [students, payments, activeYear, allSettings]);
 
   const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value);
 

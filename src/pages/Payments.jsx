@@ -78,6 +78,7 @@ export function Payments() {
   );
 
   const academicYears = useLiveQuery(() => db.academic_years.toArray()) || [];
+  const settingsList = useLiveQuery(() => db.settings.toArray()) || [];
 
   // Get payments for selected student
   const studentPayments = useLiveQuery(
@@ -103,8 +104,10 @@ export function Payments() {
   const openPayModal = (period) => {
     setSelectedPeriod(period);
     setIsPayModalOpen(true);
-    // Hardcode SPP amount for now based on level, ideally from settings
-    const sppAmount = selectedStudent?.level === 'SMA' ? 450000 : 350000;
+    // Dapatkan tarif SPP dari pengaturan berdasarkan jenjang
+    const levelKey = `spp_${selectedStudent?.level}`;
+    const sppSetting = settingsList.find(s => s.key === levelKey);
+    const sppAmount = sppSetting ? parseInt(sppSetting.value, 10) : (selectedStudent?.level === 'SMA' ? 450000 : 350000);
     setPayAmount(sppAmount);
   };
 

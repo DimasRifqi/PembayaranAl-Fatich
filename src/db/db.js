@@ -26,6 +26,19 @@ export const initDb = async () => {
     await db.settings.put({ key: 'active_academic_year', value: '2025/2026' });
   }
 
+  // Initialize default SPP rates per level if they do not exist
+  const sppTK = await db.settings.get('spp_TK');
+  if (!sppTK) await db.settings.put({ key: 'spp_TK', value: '150000' });
+  
+  const sppSD = await db.settings.get('spp_SD');
+  if (!sppSD) await db.settings.put({ key: 'spp_SD', value: '250000' });
+  
+  const sppSMP = await db.settings.get('spp_SMP');
+  if (!sppSMP) await db.settings.put({ key: 'spp_SMP', value: '350000' });
+  
+  const sppSMA = await db.settings.get('spp_SMA');
+  if (!sppSMA) await db.settings.put({ key: 'spp_SMA', value: '450000' });
+
   const yearsCount = await db.academic_years.count();
   if (yearsCount === 0) {
     await db.academic_years.bulkAdd([
